@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>داخوازیێن من – Clinic Care</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;700&display=swap">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#EAF2F8; --card:#FFFFFF; --text:#183B56; --muted:#5B7488;
+  --banner:#183B56; --banner-text:#FFFFFF; --banner-sub:#B9CEDF;
+  --shadow:0 4px 16px rgba(24,59,86,.08);
+  --pending-bg:#FDF0D5; --pending-fg:#8A5A00;
+  --ok-bg:#DCFCE7; --ok-fg:#15803D;
+  --no-bg:#FEE2E2; --no-fg:#B91C1C;
+  --btn-bg:#E6F0F8; --btn-fg:#1E3A5F;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1E2B; --card:#172B3B; --text:#E8F1F8; --muted:#9FB6C8;
+    --banner:#1F4A6B; --shadow:0 4px 16px rgba(0,0,0,.35);
+    --pending-bg:#4A3A12; --pending-fg:#FCD98A;
+    --ok-bg:#14391F; --ok-fg:#86EFAC;
+    --no-bg:#4A1D1D; --no-fg:#FCA5A5;
+    --btn-bg:#22405A; --btn-fg:#E8F1F8;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1E2B; --card:#172B3B; --text:#E8F1F8; --muted:#9FB6C8;
+  --banner:#1F4A6B; --shadow:0 4px 16px rgba(0,0,0,.35);
+  --pending-bg:#4A3A12; --pending-fg:#FCD98A;
+  --ok-bg:#14391F; --ok-fg:#86EFAC;
+  --no-bg:#4A1D1D; --no-fg:#FCA5A5;
+  --btn-bg:#22405A; --btn-fg:#E8F1F8;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+.screen{max-width:480px;margin:0 auto;padding:16px}
+.banner{background:var(--banner);color:var(--banner-text);border-radius:20px;
+  padding:18px 20px 22px;box-shadow:var(--shadow);margin-bottom:16px}
+.brand{font-size:12px;color:var(--banner-sub);text-align:left;direction:ltr;letter-spacing:.04em}
+.banner h1{margin:6px 0 0;font-size:26px;font-weight:700}
+.list{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{font-size:13px;font-weight:700;padding:3px 14px;border-radius:999px}
+.pill.pending{background:var(--pending-bg);color:var(--pending-fg)}
+.pill.accepted{background:var(--ok-bg);color:var(--ok-fg)}
+.pill.rejected{background:var(--no-bg);color:var(--no-fg)}
+.stamp{font-size:13px;color:var(--muted);direction:ltr;unicode-bidi:isolate}
+.msg{margin:10px 0 0;font-size:15px}
+.action{margin-top:14px;width:100%;border:0;border-radius:12px;padding:12px;
+  background:var(--btn-bg);color:var(--btn-fg);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.action:active{transform:scale(.98)}
+.action:focus-visible{outline:2px solid var(--btn-fg);outline-offset:2px}
+.empty{text-align:center;color:var(--muted);padding:32px 0}
+.section-title{font-size:16px;font-weight:700;margin:18px 2px 10px}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.info-item{background:var(--card);border-radius:14px;padding:12px;box-shadow:var(--shadow);font-size:14px}
+.info-item small{display:block;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+    <main class="screen">
+        <header class="banner">
+            <div class="brand">Clinic Care</div>
+            <h1>داخوازیێن من</h1>
+        </header>
+        <section class="list" id="list" aria-live="polite"></section>
+        <h2 class="section-title">زانیاریێن کلینیکێ · Clinic Information</h2>
+        <section class="info-grid" aria-label="Clinic information">
+            <div class="info-item"><small>Clinic</small>Clinic Care</div>
+            <div class="info-item"><small>Working Hours</small>Mon – Fri · 08:00–20:00</div>
+            <div class="info-item"><small>Phone</small>+964 770 123 4567</div>
+            <div class="info-item"><small>Location</small>Duhok, Iraq</div>
+        </section>
+        <h2 class="section-title">Our Doctors · دکتۆرێن مە</h2>
+        <section class="list">
+            <article class="card"><div class="row"><b>Dr. Sara Ahmed</b><span class="stamp">General Medicine</span></div></article>
+            <article class="card"><div class="row"><b>Dr. Ali Mohammed</b><span class="stamp">Cardiology</span></div></article>
+            <article class="card"><div class="row"><b>Dr. Dilan Hama</b><span class="stamp">Pediatrics</span></div></article>
+            <article class="card"><div class="row"><b>Dr. Kawa Aziz</b><span class="stamp">Dentistry</span></div></article>
+            <article class="card"><div class="row"><b>Dr. Nadia Faris</b><span class="stamp">Gynecology</span></div></article>
+        </section>
+    </main>
+
+
+    <script src="js/clinic.js"></script>
+<script src="js/demo-banner.js"></script>
+</body>
+</html>

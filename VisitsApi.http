@@ -1,0 +1,61 @@
+@VisitsApi_HostAddress = http://localhost:5281
+
+GET {{VisitsApi_HostAddress}}/api/doctors
+Accept: application/json
+
+###
+
+GET {{VisitsApi_HostAddress}}/api/patients
+Accept: application/json
+###
+
+POST {{VisitsApi_HostAddress}}/api/doctors
+Content-Type: application/json
+
+{
+  "fullName": "Dr. Ahmed Ali",
+  "email": "ahmed@example.com",
+  "phoneNumber": "07501234567",
+  "specialty": "Cardiology",
+  "password": "Demo12345",
+  "description": "Experienced cardiologist",
+  "imageUrl": "",
+  "isAvailable": true
+}
+###
+
+POST {{VisitsApi_HostAddress}}/api/patients
+Content-Type: application/json
+
+{
+  "fullName": "Sara Ahmed",
+  "email": "sara@example.com",
+  "phoneNumber": "07509876543",
+  "gender": "Female",
+  "dateOfBirth": "2000-05-15",
+  "address": "Duhok, Iraq"
+}
+###
+
+POST {{VisitsApi_HostAddress}}/api/visits
+Content-Type: application/json
+
+{
+  "patientName": "Sara Ahmed",
+  "phoneNumber": "07509876543",
+  "appointmentDate": "2026-12-20",
+  "appointmentTime": "10:30",
+  "notes": "General checkup",
+  "doctorId": 1
+}
+###
+
+# Admin korumasi aciksa once giris yapin (cerez saklanir)
+POST {{VisitsApi_HostAddress}}/api/admin/login
+Content-Type: application/json
+
+{ "password": "ChangeThisPassword" }
+###
+
+# Demo verisini sifirla (doktor + randevulari silip ornekleri yukler)
+POST {{VisitsApi_HostAddress}}/api/admin/reset

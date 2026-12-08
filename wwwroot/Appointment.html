@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en" class="overflow-x-hidden">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Clinic Appointment Booking | تۆمارکرنا سەردانا کلینیکی</title>
+
+  <!-- Google Fonts: Inter for English & Noto Sans Arabic for authentic Kurdish script -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tailwind Custom Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          screens: {
+            xs: '380px',
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Arabic', 'sans-serif'],
+            ku: ['Noto Sans Arabic', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            slateClinic: '#22313f',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Base typography & smooth rendering */
+    body {
+      font-family: 'Inter', 'Noto Sans Arabic', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Native date & time input styling to maintain sleek frosted glass aesthetic */
+    input[type="date"],
+    input[type="time"] {
+      color-scheme: light;
+      min-width: 0;
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator {
+      opacity: 0.45;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator:hover,
+    input[type="time"]::-webkit-calendar-picker-indicator:hover {
+      opacity: 0.85;
+    }
+
+    /* Hide empty date/time placeholder dashes until focused or filled */
+    input.empty-picker::-webkit-datetime-edit {
+      color: rgba(71, 85, 105, 0.55);
+    }
+
+    /* Subtle glossy highlight across the submit button */
+    .glossy-teal-btn {
+      background: linear-gradient(
+        180deg,
+        #3ac5cd 0%,
+        #1394a1 28%,
+        #076b79 75%,
+        #04515e 100%
+      );
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.55),
+        inset 0 -2px 4px rgba(2, 44, 52, 0.45),
+        0 10px 22px -6px rgba(4, 92, 105, 0.65),
+        0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .glossy-teal-btn:hover {
+      background: linear-gradient(
+        180deg,
+        #48d4dc 0%,
+        #18a4b2 28%,
+        #097989 75%,
+        #055e6d 100%
+      );
+      box-shadow:
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.68),
+        inset 0 -2px 4px rgba(2, 44, 52, 0.4),
+        0 14px 28px -6px rgba(10, 128, 145, 0.72),
+        0 3px 8px rgba(0, 0, 0, 0.16);
+    }
+
+    .glossy-teal-btn:active {
+      transform: translateY(1px) scale(0.992);
+      box-shadow:
+        inset 0 2px 4px rgba(2, 44, 52, 0.35),
+        0 5px 12px -4px rgba(4, 92, 105, 0.6);
+    }
+
+    /* Subtle entrance animation for modals */
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-modal {
+      animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Custom subtle scrollbar for modal appointment list */
+    .glass-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .glass-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 9999px;
+    }
+    .glass-scroll::-webkit-scrollbar-thumb {
+      background: rgba(15, 118, 130, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="relative min-h-[100dvh] w-full overflow-x-hidden flex flex-col items-center justify-center px-3 xs:px-4 sm:px-6 py-6 sm:py-10">
+
+  <!-- ========================================================= -->
+  <!-- FULL-VIEWPORT BLURRED CLINICAL BACKDROP (SELF-CONTAINED)  -->
+  <!-- ========================================================= -->
+  <div class="fixed inset-0 -z-10 overflow-hidden bg-[#6d94aa]" aria-hidden="true">
+    <svg
+      class="w-full h-full object-cover scale-105"
+      viewBox="0 0 1440 960"
+      preserveAspectRatio="xMidYMid slice"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <linearGradient id="bgWall" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#6e98b0" />
+          <stop offset="45%" stop-color="#8ab2c3" />
+          <stop offset="78%" stop-color="#7ca6b5" />
+          <stop offset="100%" stop-color="#4e798d" />
+        </linearGradient>
+
+        <radialGradient id="centerGlow" cx="56%" cy="42%" r="48%">
+          <stop offset="0%" stop-color="#e7f5fa" stop-opacity="0.92" />
+          <stop offset="50%" stop-color="#b4d5e3" stop-opacity="0.52" />
+          <stop offset="100%" stop-color="#6c95aa" stop-opacity="0" />
+        </radialGradient>
+
+        <radialGradient id="topLeftLight" cx="15%" cy="12%" r="35%">
+          <stop offset="0%" stop-color="#b9dbe8" stop-opacity="0.55" />
+          <stop offset="100%" stop-color="#6e98b0" stop-opacity="0" />
+        </radialGradient>
+
+        <filter id="heavyBlur" x="-25%" y="-25%" width="150%" height="150%">
+          <feGaussianBlur stdDeviation="28" />
+        </filter>
+      </defs>
+
+      <rect width="1440" height="960" fill="url(#bgWall)" />
+      <rect width="1440" height="960" fill="url(#centerGlow)" />
+      <rect width="1440" height="960" fill="url(#topLeftLight)" />
+
+      <!-- Softly blurred silhouette of healthcare professional -->
+      <g filter="url(#heavyBlur)" opacity="0.9">
+        <path
+          d="M80 960 C115 740, 210 615, 345 570 C475 530, 625 600, 725 765 C765 835, 795 900, 825 960 Z"
+          fill="#62859b"
+        />
+        <path
+          d="M275 615 C385 605, 515 660, 620 825 C655 880, 680 925, 700 960 L345 960 C310 845, 290 725, 275 615 Z"
+          fill="#c4dce6"
+          opacity="0.65"
+        />
+        <path
+          d="M285 610 C320 725, 425 810, 515 860"
+          stroke="#2d495b"
+          stroke-width="26"
+          fill="none"
+          stroke-linecap="round"
+          opacity="0.55"
+        />
+        <path d="M345 480 L470 490 L465 620 L330 610 Z" fill="#8aa3b1" />
+        <ellipse cx="222" cy="382" rx="92" ry="102" fill="#233745" />
+        <ellipse cx="450" cy="275" rx="225" ry="230" fill="#2c4252" />
+        <path
+          d="M495 195 C605 215, 675 305, 650 420 C625 515, 535 555, 445 530 C395 515, 390 420, 420 335 C445 265, 460 205, 495 195 Z"
+          fill="#ccb9b5"
+          opacity="0.68"
+        />
+      </g>
+
+      <!-- Blurred soft green indoor clinic foliage & bokeh -->
+      <g filter="url(#heavyBlur)" opacity="0.82">
+        <ellipse cx="1325" cy="175" rx="95" ry="145" transform="rotate(24 1325 175)" fill="#3b7365" />
+        <ellipse cx="1395" cy="390" rx="85" ry="135" transform="rotate(-18 1395 390)" fill="#4c8a76" />
+        <ellipse cx="1220" cy="485" rx="68" ry="112" transform="rotate(32 1220 485)" fill="#5d9986" opacity="0.72" />
+        <ellipse cx="1115" cy="690" rx="98" ry="155" transform="rotate(-28 1115 690)" fill="#387163" />
+        <ellipse cx="1365" cy="725" rx="115" ry="165" transform="rotate(18 1365 725)" fill="#2d6157" />
+        <ellipse cx="1255" cy="895" rx="130" ry="145" transform="rotate(-12 1255 895)" fill="#25544d" />
+        <circle cx="1195" cy="285" r="55" fill="#d9f0f4" opacity="0.45" />
+        <circle cx="1285" cy="595" r="68" fill="#cde8ec" opacity="0.38" />
+        <circle cx="1015" cy="845" r="78" fill="#bce0e6" opacity="0.32" />
+      </g>
+
+      <radialGradient id="vignette" cx="50%" cy="50%" r="72%">
+        <stop offset="60%" stop-color="#1b3a4b" stop-opacity="0" />
+        <stop offset="100%" stop-color="#143242" stop-opacity="0.36" />
+      </radialGradient>
+      <rect width="1440" height="960" fill="url(#vignette)" />
+    </svg>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- CENTERED LAYERED GLASSMORPHISM BOOKING CARD               -->
+  <!-- ========================================================= -->
+  <main class="w-full max-w-[460px] md:max-w-[500px] mx-auto relative z-10">
+    <!-- Outer Frosted Glass Container -->
+    <section
+      class="relative rounded-[20px] sm:rounded-[22px] bg-white/[0.24] backdrop-blur-[20px] border border-white/50 shadow-[0_24px_60px_-15px_rgba(12,48,64,0.38),inset_0_1px_1px_rgba(255,255,255,0.6)] p-2 xs:p-2.5 sm:p-3 pt-9 sm:pt-11"
+      aria-label="Clinic Appointment Booking Form"
+    >
+      <!-- Glossy Circular Glassmorphic Heart + ECG Badge -->
+      <div
+        class="absolute left-1/2 -translate-x-1/2 top-[10px] sm:top-[13px] z-20 w-[58px] h-[58px] sm:w-[68px] sm:h-[68px] rounded-full p-[4px] sm:p-[5px] bg-gradient-to-b from-white/75 via-white/35 to-white/20 border border-white/70 shadow-[0_10px_24px_rgba(10,60,72,0.22),inset_0_2px_4px_rgba(255,255,255,0.85)] backdrop-blur-md flex items-center justify-center select-none"
+        aria-hidden="true"
+      >
+        <div
+          class="w-full h-full rounded-full bg-gradient-to-b from-[#d8f3f4]/80 via-[#bce5e7]/55 to-[#99d1d6]/65 border border-white/60 shadow-[inset_0_2px_6px_rgba(255,255,255,0.8)] flex items-center justify-center"
+        >
+          <svg
+            class="w-8 h-8 sm:w-10 sm:h-10 drop-shadow-[0_4px_7px_rgba(8,118,116,0.45)]"
+            viewBox="0 0 64 64"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <linearGradient id="heartGrad" x1="16" y1="10" x2="48" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#53e3cf" />
+                <stop offset="45%" stop-color="#14a79e" />
+                <stop offset="100%" stop-color="#06656c" />
+              </linearGradient>
+              <radialGradient id="heartGloss" cx="34%" cy="28%" r="42%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72" />
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <path
+              d="M32 54.5C32 54.5 10 41.2 10 24.4C10 16.5 16.1 10.5 23.6 10.5C27.9 10.5 30.8 12.6 32 15.2C33.2 12.6 36.1 10.5 40.4 10.5C47.9 10.5 54 16.5 54 24.4C54 41.2 32 54.5 32 54.5Z"
+              fill="url(#heartGrad)"
+            />
+            <path
+              d="M32 54.5C32 54.5 10 41.2 10 24.4C10 16.5 16.1 10.5 23.6 10.5C27.9 10.5 30.8 12.6 32 15.2C33.2 12.6 36.1 10.5 40.4 10.5C47.9 10.5 54 16.5 54 24.4C54 41.2 32 54.5 32 54.5Z"
+              fill="url(#heartGloss)"
+            />
+            <path
+              d="M14.5 30.5H23.2L26.6 22.8L31.4 39.2L35.4 26.8L38.2 30.5H49.5"
+              stroke="#FFFFFF"
+              stroke-width="2.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Inner Inset Frosted-Glass Panel -->
+      <div
+        class="rounded-[15px] sm:rounded-[17px] bg-gradient-to-b from-white/[0.34] via-white/[0.22] to-white/[0.16] border border-white/45 shadow-[inset_0_1px_2px_rgba(255,255,255,0.65)] px-3.5 xs:px-4 sm:px-6 pt-9 sm:pt-11 pb-4 sm:pb-6"
+      >
+        <!-- Header Titles -->
+        <header class="text-center mb-4 sm:mb-5">
+          <h1 class="text-[18px] xs:text-[20px] sm:text-[22px] font-bold tracking-[-0.015em] text-slateClinic leading-tight">
+            Clinic Appointment Booking
+          </h1>
+          <p
+            dir="rtl"
+            class="mt-1 text-[15.5px] xs:text-[17px] sm:text-[18.5px] font-semibold text-slateClinic/95 font-ku leading-snug"
+          >
+            تۆمارکرنا سەردانا کلینیکی
+          </p>
+        </header>
+
+        <!-- Booking Form -->
+        <form id="bookingForm" novalidate class="space-y-3.5 sm:space-y-4">
+          <!-- Field 1: Patient Name -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 mb-1.5 px-0.5">
+              <label for="patientName" class="text-[12px] sm:text-[12.5px] font-medium text-slateClinic">
+                Patient Name
+              </label>
+              <label for="patientName" dir="rtl" class="text-[12px] sm:text-[12.5px] font-semibold text-slateClinic font-ku">
+                ناڤێ نەخۆشی
+              </label>
+            </div>
+            <div class="relative flex items-center">
+              <span class="pointer-events-none absolute left-3 text-slateClinic/45 flex items-center">
+                <svg class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v2h20v-2c0-3.33-6.67-5-10-5z" />
+                </svg>
+              </span>
+              <input
+                id="patientName"
+                name="patientName"
+                type="text"
+                autocomplete="name"
+                placeholder="Enter patient name"
+                required
+                class="w-full h-[46px] sm:h-[42px] pl-9 pr-3.5 rounded-[10px] bg-white/[0.46] hover:bg-white/[0.56] focus:bg-white/[0.68] border border-white/60 focus:border-teal-600/60 text-base sm:text-[13.5px] text-slateClinic placeholder:text-slateClinic/50 outline-none shadow-[inset_0_1px_2px_rgba(255,255,255,0.65),0_1px_2px_rgba(15,45,60,0.06)] transition-all"
+              />
+            </div>
+            <p id="err-patientName" class="hidden mt-1 text-[11.5px] text-rose-800 bg-rose-100/75 px-2.5 py-1 rounded-md font-medium"></p>
+          </div>
+
+          <!-- Field 2: Phone Number -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 mb-1.5 px-0.5">
+              <label for="phoneNumber" class="text-[12px] sm:text-[12.5px] font-medium text-slateClinic">
+                Phone Number
+              </label>
+              <label for="phoneNumber" dir="rtl" class="text-[12px] sm:text-[12.5px] font-semibold text-slateClinic font-ku">
+                ژمارا تەلەفۆنی
+              </label>
+            </div>
+            <div class="relative flex items-center">
+              <span class="pointer-events-none absolute left-3 text-slateClinic/45 flex items-center">
+                <svg class="w-[16px] h-[16px]" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z" />
+                </svg>
+              </span>
+              <input
+                id="phoneNumber"
+                name="phoneNumber"
+                type="tel"
+                inputmode="tel"
+                autocomplete="tel"
+                placeholder="Enter phone number"
+                required
+                class="w-full h-[46px] sm:h-[42px] pl-9 pr-3.5 rounded-[10px] bg-white/[0.46] hover:bg-white/[0.56] focus:bg-white/[0.68] border border-white/60 focus:border-teal-600/60 text-base sm:text-[13.5px] text-slateClinic placeholder:text-slateClinic/50 outline-none shadow-[inset_0_1px_2px_rgba(255,255,255,0.65),0_1px_2px_rgba(15,45,60,0.06)] transition-all"
+              />
+            </div>
+            <p id="err-phoneNumber" class="hidden mt-1 text-[11.5px] text-rose-800 bg-rose-100/75 px-2.5 py-1 rounded-md font-medium"></p>
+          </div>
+
+          <!-- Field: Doctor -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 mb-1.5 px-0.5">
+              <label for="doctorId" class="text-[12px] sm:text-[12.5px] font-medium text-slateClinic">
+                Doctor
+              </label>
+              <label for="doctorId" dir="rtl" class="text-[12px] sm:text-[12.5px] font-semibold text-slateClinic font-ku">
+                دکتۆر
+              </label>
+            </div>
+            <div class="relative flex items-center">
+              <span class="pointer-events-none absolute left-3 text-slateClinic/45 flex items-center">
+                <svg class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z" />
+                </svg>
+              </span>
+              <select
+                id="doctorId"
+                name="doctorId"
+                required
+                class="w-full h-[46px] sm:h-[42px] pl-9 pr-3.5 rounded-[10px] bg-white/[0.46] hover:bg-white/[0.56] focus:bg-white/[0.68] border border-white/60 focus:border-teal-600/60 text-base sm:text-[13.5px] text-slateClinic placeholder:text-slateClinic/50 outline-none shadow-[inset_0_1px_2px_rgba(255,255,255,0.65),0_1px_2px_rgba(15,45,60,0.06)] transition-all"
+              >
+                <option value="">Loading doctors...</option>
+              </select>
+            </div>
+            <p id="doctorInfo" class="hidden mt-1.5 text-[11.5px] text-slateClinic/80 bg-white/50 px-2.5 py-1.5 rounded-md"></p>
+            <p id="err-doctorId" class="hidden mt-1 text-[11.5px] text-rose-800 bg-rose-100/75 px-2.5 py-1 rounded-md font-medium"></p>
+          </div>
+
+          <!-- Field 3: Responsive Grid (Stacked on Mobile, Side-by-Side on sm+) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-3">
+            <!-- Appointment Date -->
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-0.5 mb-1.5 px-0.5">
+                <label for="appointmentDate" class="text-[12px] sm:text-[11.5px] font-medium text-slateClinic">
+                  Appointment Date
+                </label>
+                <label for="appointmentDate" dir="rtl" class="text-[12px] sm:text-[11.5px] font-semibold text-slateClinic font-ku">
+                  رۆژا سەردانی
+                </label>
+              </div>
+              <div class="relative flex items-center">
+                <span class="pointer-events-none absolute left-3 text-slateClinic/45 flex items-center">
+                  <svg class="w-[16px] h-[16px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2.5" />
+                    <line x1="16" y1="2" x2="16" y2="6" />
+                    <line x1="8" y1="2" x2="8" y2="6" />
+                    <line x1="3" y1="10" x2="21" y2="10" />
+                  </svg>
+                </span>
+                <input
+                  id="appointmentDate"
+                  name="appointmentDate"
+                  type="date"
+                  required
+                  class="empty-picker w-full h-[46px] sm:h-[42px] pl-9 pr-2.5 rounded-[10px] bg-white/[0.46] hover:bg-white/[0.56] focus:bg-white/[0.68] border border-white/60 focus:border-teal-600/60 text-base sm:text-[13px] text-slateClinic outline-none shadow-[inset_0_1px_2px_rgba(255,255,255,0.65),0_1px_2px_rgba(15,45,60,0.06)] transition-all"
+                />
+              </div>
+              <p id="err-appointmentDate" class="hidden mt-1 text-[11px] text-rose-800 bg-rose-100/75 px-2 py-1 rounded-md font-medium"></p>
+            </div>
+
+            <!-- Appointment Time -->
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-0.5 mb-1.5 px-0.5">
+                <label for="appointmentTime" class="text-[12px] sm:text-[11.5px] font-medium text-slateClinic">
+                  Appointment Time
+                </label>
+                <label for="appointmentTime" dir="rtl" class="text-[12px] sm:text-[11.5px] font-semibold text-slateClinic font-ku">
+                  دەمژمێرا سەردانی
+                </label>
+              </div>
+              <div class="relative flex items-center">
+                <span class="pointer-events-none absolute left-3 text-slateClinic/45 flex items-center">
+                  <svg class="w-[16px] h-[16px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9.5" />
+                    <polyline points="12 7 12 12 15.5 14" />
+                  </svg>
+                </span>
+                <input
+                  id="appointmentTime"
+                  name="appointmentTime"
+                  type="time"
+                  required
+                  class="empty-picker w-full h-[46px] sm:h-[42px] pl-9 pr-2.5 rounded-[10px] bg-white/[0.46] hover:bg-white/[0.56] focus:bg-white/[0.68] border border-white/60 focus:border-teal-600/60 text-base sm:text-[13px] text-slateClinic outline-none shadow-[inset_0_1px_2px_rgba(255,255,255,0.65),0_1px_2px_rgba(15,45,60,0.06)] transition-all"
+                />
+              </div>
+              <p id="err-appointmentTime" class="hidden mt-1 text-[11px] text-rose-800 bg-rose-100/75 px-2 py-1 rounded-md font-medium"></p>
+            </div>
+          </div>
+
+          <!-- Field 4: Notes -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 mb-1.5 px-0.5">
+              <label for="notes" class="text-[12px] sm:text-[12.5px] font-medium text-slateClinic">
+                Notes
+              </label>
+              <label for="notes" dir="rtl" class="text-[12px] sm:text-[12.5px] font-semibold text-slateClinic font-ku">
+                تێبینی
+              </label>
+            </div>
+            <div class="relative">
+              <span class="pointer-events-none absolute left-3 top-3 text-slateClinic/45 flex items-center">
+                <svg class="w-[16px] h-[16px]" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm1 7V3.5L19.5 9H15zM8 13h8v1.6H8V13zm0 3.5h6v1.6H8v-1.6z" />
+                </svg>
+              </span>
+              <textarea
+                id="notes"
+                name="notes"
+                rows="3"
+                placeholder="Optional notes..."
+                class="w-full min-h-[88px] pl-9 pr-3.5 py-2.5 rounded-[10px] bg-white/[0.46] hover:bg-white/[0.56] focus:bg-white/[0.68] border border-white/60 focus:border-teal-600/60 text-base sm:text-[13.5px] text-slateClinic placeholder:text-slateClinic/50 outline-none shadow-[inset_0_1px_2px_rgba(255,255,255,0.65),0_1px_2px_rgba(15,45,60,0.06)] transition-all resize-y"
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="pt-1.5">
+            <button
+              type="submit"
+              class="glossy-teal-btn w-full min-h-[48px] py-2.5 px-4 rounded-full text-white font-semibold text-[14px] sm:text-[14.5px] tracking-[0.01em] flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 transition-all duration-200 cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-white/80 focus:ring-offset-2 focus:ring-offset-teal-700/40"
+            >
+              <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="17" rx="2.5" />
+                <line x1="16" y1="2.5" x2="16" y2="6" />
+                <line x1="8" y1="2.5" x2="8" y2="6" />
+                <line x1="3" y1="9.5" x2="21" y2="9.5" />
+                <path d="M9 15l2 2 4-4" />
+              </svg>
+              <span>Book Appointment</span>
+              <span class="opacity-85">/</span>
+              <span dir="rtl" class="font-ku">تۆمار بکە</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- SUBTLE FLOATING PILL FOR SAVED APPOINTMENTS (IF ANY)      -->
+  <!-- ========================================================= -->
+  <div id="savedPillWrapper" class="hidden mt-4 sm:mt-5 z-10 w-full max-w-[460px] flex justify-center">
+    <button
+      id="openSavedBtn"
+      type="button"
+      class="group inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-4 py-2.5 rounded-full bg-white/[0.22] hover:bg-white/[0.34] backdrop-blur-md border border-white/45 text-white text-[12px] sm:text-[12.5px] font-medium shadow-[0_8px_20px_rgba(10,45,60,0.2)] transition-all cursor-pointer select-none"
+    >
+      <span class="w-2 h-2 rounded-full bg-teal-300 shadow-[0_0_8px_rgba(94,234,212,0.9)] shrink-0"></span>
+      <span>Saved Appointments</span>
+      <span class="opacity-70">/</span>
+      <span dir="rtl" class="font-ku">سەردانێن تۆمارکری</span>
+      <span
+        id="savedCountBadge"
+        class="px-2 py-0.5 rounded-full bg-teal-700/75 text-white text-[11px] font-bold"
+      >
+        0
+      </span>
+    </button>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- FROSTED-GLASS CONFIRMATION MODAL                          -->
+  <!-- ========================================================= -->
+  <div
+    id="confirmationModal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/40 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="confirmTitle"
+  >
+    <div
+      class="animate-modal glass-scroll w-full max-w-[430px] max-h-[90dvh] overflow-y-auto rounded-[20px] sm:rounded-[22px] bg-white/[0.84] backdrop-blur-2xl border border-white/80 shadow-[0_24px_60px_rgba(6,40,54,0.38)] p-5 sm:p-6 text-slateClinic"
+    >
+      <!-- Success Icon -->
+      <div class="w-12 h-12 sm:w-14 sm:h-14 mx-auto mb-3 rounded-full bg-gradient-to-br from-teal-400 to-teal-700 flex items-center justify-center text-white shadow-[0_10px_22px_rgba(13,148,136,0.4)]">
+        <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      </div>
+
+      <h2 id="confirmTitle" class="text-center text-[18px] sm:text-[19px] font-bold text-slateClinic">
+        Appointment Confirmed
+      </h2>
+      <p dir="rtl" class="text-center text-[15px] sm:text-[16px] font-semibold text-teal-800 font-ku mt-0.5">
+        سەردانا تە ب سەرکەفتی هاتە تۆمارکرن
+      </p>
+
+      <!-- Reference ID Pill -->
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-teal-900/[0.08] border border-teal-800/15">
+        <span class="text-[12px] font-medium text-slateClinic/75">Reference ID / کۆدێ سەردانێ</span>
+        <span id="confirmRefId" class="text-[13.5px] font-bold tracking-wider text-teal-800">CLN-0000</span>
+      </div>
+
+      <!-- Summary Details -->
+      <div class="mt-3.5 space-y-2 rounded-xl bg-white/60 border border-white/80 p-3.5 text-[13px]">
+        <div class="flex flex-wrap justify-between gap-x-3 gap-y-0.5">
+          <span class="text-slateClinic/65">Patient / نەخۆش:</span>
+          <span id="confirmName" class="font-semibold text-right break-words"></span>
+        </div>
+        <div class="flex flex-wrap justify-between gap-x-3 gap-y-0.5">
+          <span class="text-slateClinic/65">Phone / تەلەفۆن:</span>
+          <span id="confirmPhone" class="font-semibold text-right"></span>
+        </div>
+        <div class="flex flex-wrap justify-between gap-x-3 gap-y-0.5">
+          <span class="text-slateClinic/65">Date / رۆژ:</span>
+          <span id="confirmDate" class="font-semibold text-right"></span>
+        </div>
+        <div class="flex flex-wrap justify-between gap-x-3 gap-y-0.5">
+          <span class="text-slateClinic/65">Time / دەمژمێر:</span>
+          <span id="confirmTime" class="font-semibold text-right"></span>
+        </div>
+        <div id="confirmNotesRow" class="hidden pt-1.5 border-t border-slateClinic/10">
+          <span class="block text-[12px] text-slateClinic/65 mb-0.5">Notes / تێبینی:</span>
+          <p id="confirmNotes" class="text-[12.5px] text-slateClinic/90 break-words"></p>
+        </div>
+      </div>
+
+      <!-- Modal Action Buttons -->
+      <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button
+          id="bookAnotherBtn"
+          type="button"
+          class="glossy-teal-btn min-h-[44px] py-2 px-4 rounded-full text-white text-[13px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer select-none transition-all"
+        >
+          <span>Book Another</span>
+          <span class="opacity-80">/</span>
+          <span dir="rtl" class="font-ku">تۆمارکرنا دی</span>
+        </button>
+        <button
+          id="viewFromConfirmBtn"
+          type="button"
+          class="min-h-[44px] py-2 px-4 rounded-full bg-white/75 hover:bg-white border border-slateClinic/15 text-slateClinic text-[13px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer select-none transition-all"
+        >
+          <span>View All</span>
+          <span class="opacity-50">/</span>
+          <span dir="rtl" class="font-ku">هەمی سەردان</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- FROSTED-GLASS SAVED APPOINTMENTS MODAL                    -->
+  <!-- ========================================================= -->
+  <div
+    id="savedModal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/40 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="savedModalTitle"
+  >
+    <div
+      class="animate-modal w-full max-w-[480px] max-h-[88dvh] flex flex-col rounded-[20px] sm:rounded-[22px] bg-white/[0.84] backdrop-blur-2xl border border-white/80 shadow-[0_24px_60px_rgba(6,40,54,0.38)] p-4 sm:p-5 text-slateClinic"
+    >
+      <!-- Header -->
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-slateClinic/10">
+        <div>
+          <h2 id="savedModalTitle" class="text-[17px] sm:text-[18px] font-bold text-slateClinic leading-tight">
+            Saved Appointments
+          </h2>
+          <p dir="rtl" class="text-[14px] sm:text-[14.5px] font-semibold text-teal-800 font-ku">
+            سەردانێن تۆمارکری
+          </p>
+        </div>
+        <button
+          id="closeSavedModalBtn"
+          type="button"
+          aria-label="Close modal"
+          class="w-10 h-10 shrink-0 rounded-full bg-white/60 hover:bg-white border border-slateClinic/10 flex items-center justify-center text-slateClinic/70 hover:text-slateClinic transition-colors cursor-pointer"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Appointments List -->
+      <div id="savedListContainer" class="glass-scroll mt-3.5 space-y-3 overflow-y-auto pr-1 flex-1">
+        <!-- Populated dynamically via JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC (VALIDATION, STORAGE, MODALS)           -->
+  <!-- ========================================================= -->
+  <script src="js/appointment.js"></script>
+<script src="js/demo-banner.js"></script>
+</body>
+</html>

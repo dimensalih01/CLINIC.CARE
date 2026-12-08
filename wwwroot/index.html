@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clinic Care | Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+  :root { --ink: #22313f; --mut: rgba(34,49,63,.68); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100dvh; width: 100%; overflow-x: hidden;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px 12px 72px;
+    font-family: Inter, "Noto Sans Arabic", sans-serif; color: var(--ink);
+    background: #6d94aa; -webkit-font-smoothing: antialiased;
+  }
+  .ku { font-family: "Noto Sans Arabic", Inter, sans-serif; }
+
+  .backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #6d94aa; }
+
+  main { width: 100%; max-width: 460px; position: relative; z-index: 1; }
+  @media (min-width: 768px) { main { max-width: 500px; } }
+
+  /* Outer frosted frame */
+  .frame {
+    position: relative; border-radius: 22px; padding: 44px 12px 12px;
+    background: rgba(255,255,255,.24);
+    -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,.5);
+    box-shadow: 0 24px 60px -15px rgba(12,48,64,.38), inset 0 1px 1px rgba(255,255,255,.6);
+  }
+  .badge-logo {
+    position: absolute; left: 50%; top: 13px; transform: translateX(-50%); z-index: 2;
+    width: 68px; height: 68px; border-radius: 50%; padding: 5px;
+    background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,.35) 50%, rgba(255,255,255,.2));
+    border: 1px solid rgba(255,255,255,.7);
+    box-shadow: 0 10px 24px rgba(10,60,80,.28), inset 0 1px 2px rgba(255,255,255,.9);
+  }
+  .badge-logo > div {
+    width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center;
+    background: linear-gradient(180deg, rgba(216,243,244,.8), rgba(188,229,231,.55) 50%, rgba(153,209,214,.65));
+    border: 1px solid rgba(255,255,255,.6);
+    box-shadow: inset 0 2px 6px rgba(255,255,255,.8);
+  }
+  .badge-logo svg { filter: drop-shadow(0 4px 7px rgba(8,118,116,.45)); }
+
+  /* Inner inset panel */
+  .inner {
+    border-radius: 17px; padding: 40px 18px 18px;
+    background: linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,.22) 50%, rgba(255,255,255,.16));
+    border: 1px solid rgba(255,255,255,.45);
+    box-shadow: inset 0 1px 2px rgba(255,255,255,.65);
+  }
+  header { text-align: center; }
+  h1 { margin: 0; font-size: clamp(18px, 5vw, 22px); font-weight: 700; letter-spacing: -.015em; line-height: 1.2; }
+  .ku-title { margin: 4px 0 0; font-size: clamp(15.5px, 4.6vw, 18.5px); font-weight: 600; line-height: 1.4; }
+  .pill {
+    display: inline-block; margin-top: 10px; padding: 3px 12px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    color: #075f6a; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.8);
+  }
+
+  nav { display: grid; gap: 10px; margin-top: 18px; }
+  a.card {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px;
+    color: inherit; text-decoration: none;
+    background: rgba(255,255,255,.46); border: 1px solid rgba(255,255,255,.62);
+    transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+  }
+  a.card:hover, a.card:focus-visible {
+    background: rgba(255,255,255,.68); transform: translateY(-1px); outline: none;
+    box-shadow: 0 10px 22px -8px rgba(12,48,64,.35);
+  }
+  .ico {
+    flex: 0 0 42px; height: 42px; border-radius: 11px; display: grid; place-items: center; color: #fff;
+    background: linear-gradient(180deg, #3ac5cd 0%, #1394a1 28%, #076b79 75%, #04515e 100%);
+    box-shadow: inset 0 1.5px 1px rgba(255,255,255,.55), inset 0 -2px 4px rgba(2,44,52,.45), 0 6px 14px -6px rgba(4,92,105,.65);
+  }
+  .txt { min-width: 0; }
+  .txt b { display: block; font-size: 14.5px; font-weight: 600; }
+  .txt small { display: block; margin-top: 1px; font-size: 12px; color: var(--mut); }
+  .txt .ku { display: block; margin-top: 2px; font-size: 13px; font-weight: 600; }
+  .arrow { margin-left: auto; flex: none; opacity: .45; }
+
+  .note {
+    margin-top: 14px; padding: 11px 13px; border-radius: 12px; font-size: 12.5px; line-height: 1.6;
+    background: rgba(255,255,255,.4); border: 1px solid rgba(255,255,255,.6);
+  }
+  .note code {
+    padding: 1px 7px; border-radius: 6px; font-size: 12.5px; user-select: all;
+    background: rgba(7,107,121,.14); color: #064c57;
+  }
+  .foot { margin: 12px 0 0; text-align: center; font-size: 11.5px; color: rgba(255,255,255,.9); text-shadow: 0 1px 2px rgba(0,0,0,.25); }
+</style>
+</head>
+<body>
+
+  <div class="backdrop" aria-hidden="true">
+    <svg
+      style="width:100%;height:100%;display:block;transform:scale(1.05)"
+      viewBox="0 0 1440 960"
+      preserveAspectRatio="xMidYMid slice"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <linearGradient id="bgWall" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#6e98b0" />
+          <stop offset="45%" stop-color="#8ab2c3" />
+          <stop offset="78%" stop-color="#7ca6b5" />
+          <stop offset="100%" stop-color="#4e798d" />
+        </linearGradient>
+
+        <radialGradient id="centerGlow" cx="56%" cy="42%" r="48%">
+          <stop offset="0%" stop-color="#e7f5fa" stop-opacity="0.92" />
+          <stop offset="50%" stop-color="#b4d5e3" stop-opacity="0.52" />
+          <stop offset="100%" stop-color="#6c95aa" stop-opacity="0" />
+        </radialGradient>
+
+        <radialGradient id="topLeftLight" cx="15%" cy="12%" r="35%">
+          <stop offset="0%" stop-color="#b9dbe8" stop-opacity="0.55" />
+          <stop offset="100%" stop-color="#6e98b0" stop-opacity="0" />
+        </radialGradient>
+
+        <filter id="heavyBlur" x="-25%" y="-25%" width="150%" height="150%">
+          <feGaussianBlur stdDeviation="28" />
+        </filter>
+      </defs>
+
+      <rect width="1440" height="960" fill="url(#bgWall)" />
+      <rect width="1440" height="960" fill="url(#centerGlow)" />
+      <rect width="1440" height="960" fill="url(#topLeftLight)" />
+
+      <!-- Softly blurred silhouette of healthcare professional -->
+      <g filter="url(#heavyBlur)" opacity="0.9">
+        <path
+          d="M80 960 C115 740, 210 615, 345 570 C475 530, 625 600, 725 765 C765 835, 795 900, 825 960 Z"
+          fill="#62859b"
+        />
+        <path
+          d="M275 615 C385 605, 515 660, 620 825 C655 880, 680 925, 700 960 L345 960 C310 845, 290 725, 275 615 Z"
+          fill="#c4dce6"
+          opacity="0.65"
+        />
+        <path
+          d="M285 610 C320 725, 425 810, 515 860"
+          stroke="#2d495b"
+          stroke-width="26"
+          fill="none"
+          stroke-linecap="round"
+          opacity="0.55"
+        />
+        <path d="M345 480 L470 490 L465 620 L330 610 Z" fill="#8aa3b1" />
+        <ellipse cx="222" cy="382" rx="92" ry="102" fill="#233745" />
+        <ellipse cx="450" cy="275" rx="225" ry="230" fill="#2c4252" />
+        <path
+          d="M495 195 C605 215, 675 305, 650 420 C625 515, 535 555, 445 530 C395 515, 390 420, 420 335 C445 265, 460 205, 495 195 Z"
+          fill="#ccb9b5"
+          opacity="0.68"
+        />
+      </g>
+
+      <!-- Blurred soft green indoor clinic foliage & bokeh -->
+      <g filter="url(#heavyBlur)" opacity="0.82">
+        <ellipse cx="1325" cy="175" rx="95" ry="145" transform="rotate(24 1325 175)" fill="#3b7365" />
+        <ellipse cx="1395" cy="390" rx="85" ry="135" transform="rotate(-18 1395 390)" fill="#4c8a76" />
+        <ellipse cx="1220" cy="485" rx="68" ry="112" transform="rotate(32 1220 485)" fill="#5d9986" opacity="0.72" />
+        <ellipse cx="1115" cy="690" rx="98" ry="155" transform="rotate(-28 1115 690)" fill="#387163" />
+        <ellipse cx="1365" cy="725" rx="115" ry="165" transform="rotate(18 1365 725)" fill="#2d6157" />
+        <ellipse cx="1255" cy="895" rx="130" ry="145" transform="rotate(-12 1255 895)" fill="#25544d" />
+        <circle cx="1195" cy="285" r="55" fill="#d9f0f4" opacity="0.45" />
+        <circle cx="1285" cy="595" r="68" fill="#cde8ec" opacity="0.38" />
+        <circle cx="1015" cy="845" r="78" fill="#bce0e6" opacity="0.32" />
+      </g>
+
+      <radialGradient id="vignette" cx="50%" cy="50%" r="72%">
+        <stop offset="60%" stop-color="#1b3a4b" stop-opacity="0" />
+        <stop offset="100%" stop-color="#143242" stop-opacity="0.36" />
+      </radialGradient>
+      <rect width="1440" height="960" fill="url(#vignette)" />
+    </svg>
+  </div>
+
+  <main>
+    <section class="frame" aria-label="Clinic Care demo">
+      <div class="badge-logo" aria-hidden="true"><div>
+          <svg width="40" height="40" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="hg2" x1="16" y1="10" x2="48" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#53e3cf"/><stop offset=".45" stop-color="#14a79e"/><stop offset="1" stop-color="#06656c"/>
+              </linearGradient>
+              <radialGradient id="hgl2" cx="34%" cy="28%" r="42%">
+                <stop offset="0" stop-color="#fff" stop-opacity=".72"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <path d="M32 54.5C32 54.5 10 41.2 10 24.4C10 16.5 16.1 10.5 23.6 10.5C27.9 10.5 30.8 12.6 32 15.2C33.2 12.6 36.1 10.5 40.4 10.5C47.9 10.5 54 16.5 54 24.4C54 41.2 32 54.5 32 54.5Z" fill="url(#hg2)"/>
+            <path d="M32 54.5C32 54.5 10 41.2 10 24.4C10 16.5 16.1 10.5 23.6 10.5C27.9 10.5 30.8 12.6 32 15.2C33.2 12.6 36.1 10.5 40.4 10.5C47.9 10.5 54 16.5 54 24.4C54 41.2 32 54.5 32 54.5Z" fill="url(#hgl2)"/>
+            <path d="M14.5 30.5H23.2L26.6 22.8L31.4 39.2L35.4 26.8L38.2 30.5H49.5" stroke="#fff" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+      </div></div>
+
+      <div class="inner">
+        <header>
+          <h1>Clinic Care</h1>
+          <p class="ku-title ku" dir="rtl">کلینیکا کێر</p>
+          <span class="pill">Demo</span>
+        </header>
+
+        <nav aria-label="Pages">
+          <a class="card" href="/Appointment.html">
+            <span class="ico" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2.5"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            </span>
+            <span class="txt">
+              <b>Book an appointment</b>
+              <small>Choose a doctor, date and time.</small>
+              <span class="ku" dir="rtl">سەردانەکێ تۆمار بکە</span>
+            </span>
+            <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+          </a>
+
+          <a class="card" href="/Clinic%20Care%20Doctor.html">
+            <span class="ico" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12a4 4 0 100-8 4 4 0 000 8z"/><path d="M4 21v-1a6 6 0 016-6h4a6 6 0 016 6v1"/><path d="M12 15v3M10.5 16.5h3"/></svg>
+            </span>
+            <span class="txt">
+              <b>Doctor panel</b>
+              <small>See and confirm your own appointments.</small>
+              <span class="ku" dir="rtl">پانێلا دکتۆری</span>
+            </span>
+            <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+          </a>
+
+          <a class="card" href="/Clinic%20Care%20Admin.html">
+            <span class="ico" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>
+            </span>
+            <span class="txt">
+              <b>Admin panel</b>
+              <small>Manage doctors, accounts and all appointments.</small>
+              <span class="ku" dir="rtl">پانێلا ئەدمینی</span>
+            </span>
+            <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+          </a>
+        </nav>
+
+        <div class="note">
+          <b>Demo doctor login</b><br>
+          Email: <code>demo@clinic.com</code><br>
+          Password: <code>Demo1234</code>
+        </div>
+      </div>
+    </section>
+
+    <p class="foot">Demo project. All names and phone numbers are fake.</p>
+  </main>
+
+  <script src="js/demo-banner.js"></script>
+</body>
+</html>
